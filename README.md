@@ -1,1 +1,1 @@
-LDR practice
+blinker practice with stucts
