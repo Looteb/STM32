@@ -26,23 +26,14 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-typedef enum{
-    LED_OFF = 0,
-    LED_ON
-
-} LedState;
-typedef struct{
-    GPIO_TypeDef *port;
-    uint16_t pin;
-
-} Led;
-
 
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define PIN1 GPIO_PIN_0
+#define PIN2 GPIO_PIN_1
+#define PIN3 GPIO_PIN_2
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -53,8 +44,7 @@ typedef struct{
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-#define BLINK_INTERVAL_MS 500
-static const uint8_t BLINK_COUNT = 3;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -66,29 +56,13 @@ static void MX_GPIO_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void Led_Init(Led *led){
-    HAL_GPIO_WritePin(
-        led->port,
-        led->pin,
-        GPIO_PIN_RESET
-    );
-}
-void Led_Set(Led *led, LedState state){
-    if (state == LED_ON){
-        HAL_GPIO_WritePin(
-            led->port,
-            led->pin,
-            GPIO_PIN_SET
-        );
-    }
-    else{
-        HAL_GPIO_WritePin(
-            led->port,
-            led->pin,
-            GPIO_PIN_RESET
-        );
-    }
-}
+uint32_t previousMillis1 = 0;
+uint32_t previousMillis2 = 0;
+uint32_t previousMillis3 = 0;
+
+const uint32_t interval1 = 200;
+const uint32_t interval2 = 500;
+const uint32_t interval3 = 1000;
 /* USER CODE END 0 */
 
 /**
@@ -121,32 +95,31 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-  Led led = {.port = GPIOA, .pin = GPIO_PIN_3};
-  Led_Init(&led);
-  LedState ledState = LED_OFF;
-  uint32_t previousMillis = 0;
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1){
+  while (1)
+  {
     /* USER CODE END WHILE */
 	  uint32_t currentMillis = HAL_GetTick();
-	  if ((currentMillis - previousMillis) >= BLINK_INTERVAL_MS){
-			 previousMillis = currentMillis;
-			 if (ledState == LED_OFF){
-				 ledState = LED_ON;
-			 }
-			 else{
-				 ledState = LED_OFF;
-			 }
-			 Led_Set(&led, ledState);
-		 }
-	 }
+	  if (currentMillis - previousMillis1 >= interval1){
+		  previousMillis1 = currentMillis;
+		  HAL_GPIO_TogglePin(GPIOA, PIN1);
+	  }
+	  if (currentMillis - previousMillis2 >= interval2){
+		  previousMillis2 = currentMillis;
+		  HAL_GPIO_TogglePin(GPIOA, PIN2);
+	  }
+	  if (currentMillis - previousMillis3 >= interval3){
+		  previousMillis3 = currentMillis;
+		  HAL_GPIO_TogglePin(GPIOA, PIN3);
+	  }
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
-
+}
 
 /**
   * @brief System Clock Configuration
@@ -202,14 +175,13 @@ static void MX_GPIO_Init(void)
   /* USER CODE END MX_GPIO_Init_1 */
 
   /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOH_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2, GPIO_PIN_RESET);
 
-  /*Configure GPIO pin : PA3 */
-  GPIO_InitStruct.Pin = GPIO_PIN_3;
+  /*Configure GPIO pins : PA0 PA1 PA2 */
+  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
